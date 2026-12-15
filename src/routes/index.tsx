@@ -31,23 +31,15 @@ function Index() {
   return (
     <>
       <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        {/* Clear Background Image */}
         <img
           src={heroBg}
           alt="Koley Media print production"
           className="absolute inset-0 h-full w-full object-cover object-[center_35%]"
         />
-
-        {/* Moving Purple Gradient — strong on left only, transparent on right */}
         <div className="animate-hero-purple pointer-events-none absolute inset-y-0 -left-1/4 w-[80%] bg-gradient-to-r from-primary/95 via-primary/70 to-transparent blur-2xl" />
-
-        {/* Soft Pulsing Purple Aura bottom-left */}
         <div className="animate-hero-aura pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-primary/60 blur-3xl" />
-
-        {/* Very subtle dark vignette at bottom for text contrast */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
-        {/* Hero Content */}
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-24 md:py-36">
           <div className="animate-fade-up mb-6 h-1.5 w-28 rounded-full bg-gradient-gold shadow-sm" />
 
@@ -107,14 +99,26 @@ function Index() {
           </Link>
         </div>
 
-        {/* Mobile: horizontal marquee scrolling right to left */}
+        {/* Mobile: horizontal marquee with manual scroll + pause on touch */}
         <div className="relative mt-8 overflow-hidden py-2 md:hidden">
-          <div className="marquee-track gap-4">
-            {[...products.slice(0, 8), ...products.slice(0, 8)].map((p, i) => (
-              <div key={`${p.id}-m-${i}`} className="w-56 shrink-0">
-                <ProductCard product={p} />
-              </div>
-            ))}
+          <div
+            className="marquee-container"
+            onTouchStart={(e) => {
+              const track = e.currentTarget.querySelector(".marquee-track") as HTMLElement | null;
+              track?.classList.add("paused");
+            }}
+            onTouchEnd={(e) => {
+              const track = e.currentTarget.querySelector(".marquee-track") as HTMLElement | null;
+              track?.classList.remove("paused");
+            }}
+          >
+            <div className="marquee-track">
+              {[...products.slice(0, 8), ...products.slice(0, 8)].map((p, i) => (
+                <div key={`${p.id}-m-${i}`} className="w-56 shrink-0">
+                  <ProductCard product={p} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
