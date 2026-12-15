@@ -8,6 +8,15 @@ export type Product = {
   colors?: string[];
 };
 
+export const categories = [
+  "Logos & Identity",
+  "Branded Items",
+  "Signposts",
+  "Prizes & Awards",
+  "Print",
+  "Digital",
+];
+
 export const products: Product[] = [
   {
     id: "logo-design",
