@@ -15,4 +15,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  nitro: {
+    // Force the Vercel preset so Vercel deploys it without manual build settings
+    preset: "vercel",
+  },
 });
