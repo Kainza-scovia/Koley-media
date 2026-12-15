@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, User, Heart, X, Trash2, Menu, Home, Store } from "lucide-react";
+import { ShoppingBag, User, Heart, X, Trash2, Home, Store } from "lucide-react";
 import { useState, useEffect } from "react";
 import logo from "@/assets/Koley_logo.png";
 import { useCart } from "@/lib/cart";
@@ -12,7 +12,6 @@ export function SiteHeader() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [openSignIn, setOpenSignIn] = useState(false);
   const [openWishlist, setOpenWishlist] = useState(false);
-  const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [addedId, setAddedId] = useState<string | null>(null);
@@ -43,7 +42,6 @@ export function SiteHeader() {
     localStorage.removeItem("koley_user_email");
     window.dispatchEvent(new Event("koley-auth-change"));
     setUserEmail(null);
-    setOpenMobileMenu(false);
   };
 
   const savedProducts = products.filter((p) => ids.includes(p.id));
@@ -51,10 +49,10 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-4">
           {/* Brand / Logo */}
-          <Link to="/" className="flex items-center gap-2 sm:gap-3" onClick={() => setOpenMobileMenu(false)}>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 sm:h-12 sm:w-12">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 sm:h-12 sm:w-12">
               <img
                 src={logo}
                 alt="Koley Media & Advertising"
@@ -68,169 +66,91 @@ export function SiteHeader() {
                 }}
               />
             </div>
-            <span className="font-display text-lg font-semibold tracking-tight text-primary whitespace-nowrap sm:text-2xl">
+            <span className="font-display text-base font-semibold tracking-tight text-primary whitespace-nowrap sm:text-2xl">
               Koley Media
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-6 text-base font-medium md:flex md:gap-8 md:text-lg">
+          {/* Navigation — icons on mobile, icons+text on desktop */}
+          <nav className="flex items-center gap-1.5 sm:gap-3 md:gap-6 lg:gap-8">
+            {/* Home */}
             <Link
               to="/"
-              className="text-foreground/80 transition-colors hover:text-primary"
+              aria-label="Home"
+              className="grid h-9 w-9 place-items-center rounded-full text-foreground/80 transition-colors hover:text-primary sm:h-10 sm:w-10 md:h-auto md:w-auto md:inline-flex md:items-center md:gap-2 md:text-lg"
               activeOptions={{ exact: true }}
               activeProps={{ className: "text-primary font-semibold" }}
             >
-              Home
+              <Home className="h-5 w-5" />
+              <span className="hidden md:inline">Home</span>
             </Link>
 
+            {/* Shop */}
             <Link
               to="/shop"
-              className="text-foreground/80 transition-colors hover:text-primary"
+              aria-label="Shop"
+              className="grid h-9 w-9 place-items-center rounded-full text-foreground/80 transition-colors hover:text-primary sm:h-10 sm:w-10 md:h-auto md:w-auto md:inline-flex md:items-center md:gap-2 md:text-lg"
               activeProps={{ className: "text-primary font-semibold" }}
             >
-              Shop
+              <Store className="h-5 w-5" />
+              <span className="hidden md:inline">Shop</span>
             </Link>
 
+            {/* Sign in / User */}
             {userEmail ? (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex cursor-pointer items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
-                title="Click to sign out"
+                aria-label="Sign out"
+                title={`Signed in as ${userEmail} — click to sign out`}
+                className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-foreground/80 transition-colors hover:text-primary sm:h-10 sm:w-10 md:h-auto md:w-auto md:inline-flex md:items-center md:gap-2 md:text-lg"
               >
                 <User className="h-5 w-5" />
-                {userEmail.split("@")[0]}
+                <span className="hidden md:inline">{userEmail.split("@")[0]}</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setOpenSignIn(true)}
-                className="inline-flex cursor-pointer items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
+                aria-label="Sign in"
+                className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-foreground/80 transition-colors hover:text-primary sm:h-10 sm:w-10 md:h-auto md:w-auto md:inline-flex md:items-center md:gap-2 md:text-lg"
               >
                 <User className="h-5 w-5" />
-                Sign in
+                <span className="hidden md:inline">Sign in</span>
               </button>
             )}
 
+            {/* Wishlist */}
             <button
               type="button"
               onClick={() => setOpenWishlist(true)}
               aria-label="Wishlist"
-              className="relative grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-border/60 text-foreground/80 transition-colors hover:border-gold hover:text-primary"
+              className="relative grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-border/60 text-foreground/80 transition-colors hover:border-gold hover:text-primary sm:h-10 sm:w-10 md:h-11 md:w-11"
             >
               <Heart className="h-5 w-5" />
               {wishCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-gold text-xs font-bold text-accent-foreground shadow">
+                <span className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-accent-foreground shadow md:h-5 md:w-5 md:text-xs">
                   {wishCount}
                 </span>
               )}
             </button>
 
+            {/* Cart */}
             <Link
               to="/cart"
-              className="relative flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-lg font-medium text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              aria-label="Cart"
+              className="relative grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] sm:h-10 sm:w-10 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:px-6 md:py-3 md:text-lg"
             >
-              <ShoppingBag className="h-6 w-6" />
-              <span>Cart</span>
+              <ShoppingBag className="h-5 w-5 md:h-6 md:w-6" />
+              <span className="hidden md:inline">Cart</span>
               {count > 0 && (
-                <span className="absolute -right-2 -top-2 grid h-5 w-5 place-items-center rounded-full bg-gold text-xs font-bold text-accent-foreground shadow">
+                <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-accent-foreground shadow md:-right-2 md:-top-2 md:h-5 md:w-5 md:text-xs">
                   {count}
                 </span>
               )}
             </Link>
           </nav>
-
-          {/* Mobile Icon Navigation */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <button
-              type="button"
-              onClick={() => setOpenWishlist(true)}
-              aria-label="Wishlist"
-              className="relative grid h-10 w-10 place-items-center rounded-full border border-border/60 text-foreground/80"
-            >
-              <Heart className="h-5 w-5" />
-              {wishCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-accent-foreground shadow">
-                  {wishCount}
-                </span>
-              )}
-            </button>
-
-            <Link
-              to="/cart"
-              className="relative grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground"
-              aria-label="Cart"
-            >
-              <ShoppingBag className="h-5 w-5" />
-              {count > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-accent-foreground shadow">
-                  {count}
-                </span>
-              )}
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setOpenMobileMenu((v) => !v)}
-              aria-label="Open menu"
-              className="grid h-10 w-10 place-items-center rounded-full border border-border/60 text-primary"
-            >
-              {openMobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
         </div>
-
-        {/* Mobile Dropdown Menu */}
-        {openMobileMenu && (
-          <div className="border-t border-border/60 bg-background px-4 py-3 md:hidden">
-            <nav className="flex flex-col gap-1 text-base font-medium">
-              <Link
-                to="/"
-                onClick={() => setOpenMobileMenu(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-foreground/90 hover:bg-secondary"
-                activeOptions={{ exact: true }}
-                activeProps={{ className: "text-primary font-semibold bg-secondary" }}
-              >
-                <Home className="h-5 w-5" />
-                Home
-              </Link>
-
-              <Link
-                to="/shop"
-                onClick={() => setOpenMobileMenu(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-foreground/90 hover:bg-secondary"
-                activeProps={{ className: "text-primary font-semibold bg-secondary" }}
-              >
-                <Store className="h-5 w-5" />
-                Shop
-              </Link>
-
-              {userEmail ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-foreground/90 hover:bg-secondary"
-                >
-                  <User className="h-5 w-5" />
-                  {userEmail.split("@")[0]} (Sign out)
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpenMobileMenu(false);
-                    setOpenSignIn(true);
-                  }}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-foreground/90 hover:bg-secondary"
-                >
-                  <User className="h-5 w-5" />
-                  Sign in
-                </button>
-              )}
-            </nav>
-          </div>
-        )}
       </header>
 
       {/* Sign In Modal */}
