@@ -106,7 +106,20 @@ function Index() {
             See all
           </Link>
         </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+
+        {/* Mobile: horizontal marquee scrolling right to left */}
+        <div className="relative mt-8 overflow-hidden py-2 md:hidden">
+          <div className="marquee-track gap-4">
+            {[...products.slice(0, 8), ...products.slice(0, 8)].map((p, i) => (
+              <div key={`${p.id}-m-${i}`} className="w-56 shrink-0">
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop: normal 4-column grid */}
+        <div className="mt-8 hidden gap-6 sm:grid-cols-2 lg:grid-cols-4 md:grid">
           {products.slice(0, 8).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
