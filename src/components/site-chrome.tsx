@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, User, Heart, X, Trash2 } from "lucide-react";
+import { ShoppingBag, User, Heart, X, Trash2, Menu, Home, Store } from "lucide-react";
 import { useState, useEffect } from "react";
 import logo from "@/assets/Koley_logo.png";
 import { useCart } from "@/lib/cart";
@@ -12,6 +12,7 @@ export function SiteHeader() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [openSignIn, setOpenSignIn] = useState(false);
   const [openWishlist, setOpenWishlist] = useState(false);
+  const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [addedId, setAddedId] = useState<string | null>(null);
@@ -42,6 +43,7 @@ export function SiteHeader() {
     localStorage.removeItem("koley_user_email");
     window.dispatchEvent(new Event("koley-auth-change"));
     setUserEmail(null);
+    setOpenMobileMenu(false);
   };
 
   const savedProducts = products.filter((p) => ids.includes(p.id));
@@ -49,9 +51,10 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:py-4">
+          {/* Brand / Logo */}
+          <Link to="/" className="flex items-center gap-2 sm:gap-3" onClick={() => setOpenMobileMenu(false)}>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 sm:h-12 sm:w-12">
               <img
                 src={logo}
                 alt="Koley Media & Advertising"
@@ -60,20 +63,21 @@ export function SiteHeader() {
                   e.currentTarget.style.display = "none";
                   if (e.currentTarget.parentElement) {
                     e.currentTarget.parentElement.innerHTML =
-                      '<span class="font-display text-xl font-bold text-primary">KM</span>';
+                      '<span class="font-display text-base font-bold text-primary sm:text-xl">KM</span>';
                   }
                 }}
               />
             </div>
-            <span className="font-display text-2xl font-semibold tracking-tight text-primary whitespace-nowrap">
+            <span className="font-display text-lg font-semibold tracking-tight text-primary whitespace-nowrap sm:text-2xl">
               Koley Media
             </span>
           </Link>
 
-          <nav className="flex items-center gap-4 text-base font-medium sm:gap-6 md:gap-8 md:text-lg">
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-6 text-base font-medium md:flex md:gap-8 md:text-lg">
             <Link
               to="/"
-              className="hidden text-foreground/80 transition-colors hover:text-primary md:inline-block"
+              className="text-foreground/80 transition-colors hover:text-primary"
               activeOptions={{ exact: true }}
               activeProps={{ className: "text-primary font-semibold" }}
             >
@@ -82,7 +86,7 @@ export function SiteHeader() {
 
             <Link
               to="/shop"
-              className="hidden text-foreground/80 transition-colors hover:text-primary md:inline-block"
+              className="text-foreground/80 transition-colors hover:text-primary"
               activeProps={{ className: "text-primary font-semibold" }}
             >
               Shop
@@ -92,7 +96,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="hidden items-center gap-2 text-foreground/80 transition-colors hover:text-primary md:inline-flex cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
                 title="Click to sign out"
               >
                 <User className="h-5 w-5" />
@@ -102,19 +106,18 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => setOpenSignIn(true)}
-                className="hidden items-center gap-2 text-foreground/80 transition-colors hover:text-primary md:inline-flex cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-2 text-foreground/80 transition-colors hover:text-primary"
               >
                 <User className="h-5 w-5" />
                 Sign in
               </button>
             )}
 
-            {/* Wishlist Icon */}
             <button
               type="button"
               onClick={() => setOpenWishlist(true)}
               aria-label="Wishlist"
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-border/60 text-foreground/80 transition-colors hover:border-gold hover:text-primary cursor-pointer"
+              className="relative grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-border/60 text-foreground/80 transition-colors hover:border-gold hover:text-primary"
             >
               <Heart className="h-5 w-5" />
               {wishCount > 0 && (
@@ -126,9 +129,9 @@ export function SiteHeader() {
 
             <Link
               to="/cart"
-              className="relative flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-base font-medium text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] md:px-6 md:py-3 md:text-lg"
+              className="relative flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-lg font-medium text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
-              <ShoppingBag className="h-5 w-5 md:h-6 md:w-6" />
+              <ShoppingBag className="h-6 w-6" />
               <span>Cart</span>
               {count > 0 && (
                 <span className="absolute -right-2 -top-2 grid h-5 w-5 place-items-center rounded-full bg-gold text-xs font-bold text-accent-foreground shadow">
@@ -137,7 +140,97 @@ export function SiteHeader() {
               )}
             </Link>
           </nav>
+
+          {/* Mobile Icon Navigation */}
+          <div className="flex items-center gap-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => setOpenWishlist(true)}
+              aria-label="Wishlist"
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-border/60 text-foreground/80"
+            >
+              <Heart className="h-5 w-5" />
+              {wishCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-accent-foreground shadow">
+                  {wishCount}
+                </span>
+              )}
+            </button>
+
+            <Link
+              to="/cart"
+              className="relative grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground"
+              aria-label="Cart"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              {count > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-accent-foreground shadow">
+                  {count}
+                </span>
+              )}
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setOpenMobileMenu((v) => !v)}
+              aria-label="Open menu"
+              className="grid h-10 w-10 place-items-center rounded-full border border-border/60 text-primary"
+            >
+              {openMobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        {openMobileMenu && (
+          <div className="border-t border-border/60 bg-background px-4 py-3 md:hidden">
+            <nav className="flex flex-col gap-1 text-base font-medium">
+              <Link
+                to="/"
+                onClick={() => setOpenMobileMenu(false)}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-foreground/90 hover:bg-secondary"
+                activeOptions={{ exact: true }}
+                activeProps={{ className: "text-primary font-semibold bg-secondary" }}
+              >
+                <Home className="h-5 w-5" />
+                Home
+              </Link>
+
+              <Link
+                to="/shop"
+                onClick={() => setOpenMobileMenu(false)}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-foreground/90 hover:bg-secondary"
+                activeProps={{ className: "text-primary font-semibold bg-secondary" }}
+              >
+                <Store className="h-5 w-5" />
+                Shop
+              </Link>
+
+              {userEmail ? (
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-foreground/90 hover:bg-secondary"
+                >
+                  <User className="h-5 w-5" />
+                  {userEmail.split("@")[0]} (Sign out)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMobileMenu(false);
+                    setOpenSignIn(true);
+                  }}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-foreground/90 hover:bg-secondary"
+                >
+                  <User className="h-5 w-5" />
+                  Sign in
+                </button>
+              )}
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* Sign In Modal */}
