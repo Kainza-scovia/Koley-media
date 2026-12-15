@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag, User, Heart, X, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
-import logo from "@/assets/koley_logo.png";
+import logo from "@/assets/Koley_logo.png";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { products } from "@/lib/catalog";
