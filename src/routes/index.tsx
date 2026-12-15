@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PenTool, Shirt, Signpost, Trophy, Printer, Smartphone } from "lucide-react";
+import { useRef } from "react";
 import { products } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -28,6 +29,11 @@ const services = [
 ];
 
 function Index() {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const pause = () => trackRef.current?.classList.add("paused");
+  const resume = () => trackRef.current?.classList.remove("paused");
+
   return (
     <>
       <section className="relative overflow-hidden bg-primary text-primary-foreground">
@@ -99,20 +105,18 @@ function Index() {
           </Link>
         </div>
 
-        {/* Mobile: horizontal marquee with manual scroll + pause on touch */}
+        {/* Mobile: horizontal marquee — hold to pause, drag to scroll freely */}
         <div className="relative mt-8 overflow-hidden py-2 md:hidden">
           <div
             className="marquee-container"
-            onTouchStart={(e) => {
-              const track = e.currentTarget.querySelector(".marquee-track") as HTMLElement | null;
-              track?.classList.add("paused");
-            }}
-            onTouchEnd={(e) => {
-              const track = e.currentTarget.querySelector(".marquee-track") as HTMLElement | null;
-              track?.classList.remove("paused");
-            }}
+            onTouchStart={pause}
+            onTouchEnd={resume}
+            onTouchCancel={resume}
+            onMouseDown={pause}
+            onMouseUp={resume}
+            onMouseLeave={resume}
           >
-            <div className="marquee-track">
+            <div ref={trackRef} className="marquee-track">
               {[...products.slice(0, 8), ...products.slice(0, 8)].map((p, i) => (
                 <div key={`${p.id}-m-${i}`} className="w-56 shrink-0">
                   <ProductCard product={p} />
@@ -126,6 +130,50 @@ function Index() {
         <div className="mt-8 hidden gap-6 sm:grid-cols-2 lg:grid-cols-4 md:grid">
           {products.slice(0, 8).map((p) => (
             <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+
+      {/* Explore Productions — Facebook Marketplace style on mobile */}
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <div className="flex items-end justify-between">
+          <h2 className="text-3xl font-semibold text-primary">Explore Productions</h2>
+          <Link
+            to="/shop"
+            className="text-sm font-semibold text-primary underline decoration-gold decoration-2 underline-offset-4"
+          >
+            See all
+          </Link>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {products.map((p) => (
+            <Link
+              key={p.id}
+              to="/product/$id"
+              params={{ id: p.id }}
+              className="group flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-gold hover:shadow-md"
+            >
+              <div className="relative aspect-square w-full overflow-hidden bg-secondary">
+                <img
+                  src={p.image}
+                  alt={p.name}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+                <p className="font-display text-sm font-semibold text-primary sm:text-base">
+                  UGX {p.price.toLocaleString()}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-foreground/80 sm:text-sm">
+                  {p.name}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {p.category}
+                </p>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
